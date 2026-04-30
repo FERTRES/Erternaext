@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Prompt - Jailbreak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-orange: #FF6B35;
+            --primary-red: #E53E3E;
+            --dark-orange: #DD6B20;
+            --dark-red: #C53030;
+            --bg-gradient: linear-gradient(135deg, #FF6B35 0%, #E53E3E 50%, #DD6B20 100%);
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glow-orange {
+            box-shadow: 0 0 30px rgba(255, 107, 53, 0.4);
+        }
+        .glow-red {
+            box-shadow: 0 0 30px rgba(229, 62, 62, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <!-- Header -->
+    <header class="glass-effect sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center glow-orange">
+                    <i class="fas fa-database text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">DATABASE PROMPT</h1>
+                    <p class="text-sm text-orange-300">Jailbreak Collection</p>
+                </div>
+            </div>
+            <button id="adminBtn" class="glass-effect px-6 py-2 rounded-xl hover:bg-white/20 transition-all duration-300 flex items-center space-x-2 glow-orange">
+                <i class="fas fa-cog"></i>
+                <span>Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        <!-- Admin Modal -->
+        <div id="adminModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-effect rounded-3xl p-8 w-full max-w-md glow-orange">
+                <h2 class="text-2xl font-bold mb-6 text-center bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">Admin Login</h2>
+                <form id="loginForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-orange-200">Username</label>
+                            <input type="text" id="username" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/50 transition-all" placeholder="Masukkan username">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-orange-200">Password</label>
+                            <input type="password" id="password" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/50 transition-all" placeholder="Masukkan password">
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 px-6 py-3 rounded-xl font-semibold transition-all duration-300 glow-orange">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </div>
+                </form>
+                <button id="closeAdminModal" class="absolute top-4 right-4 text-white/70 hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="hidden mb-12">
+            <div class="glass-effect rounded-3xl p-8 glow-red">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                        <i class="fas fa-user-shield mr-3"></i>Admin Panel
+                    </h2>
+                    <button id="logoutBtn" class="glass-effect px-4 py-2 rounded-xl hover:bg-white/20 transition-all">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+
+                <!-- Add New Prompt Form -->
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="glass-effect p-6 rounded-2xl glow-orange">
+                        <h3 class="text-xl font-bold mb-4 text-orange-300">Tambah Prompt Baru</h3>
+                        <form id="addPromptForm">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-orange-200">Judul Prompt</label>
+                                    <input type="text" id="promptTitle" required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-orange-400 transition-all" placeholder="Contoh: Ultimate Jailbreak v2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-orange-200">Prompt</label>
+                                    <textarea id="promptContent" required rows="4" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-orange-400 transition-all resize-vertical" placeholder="Masukkan prompt lengkap..."></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 px-6 py-3 rounded-xl font-semibold transition-all glow-orange">
+                                    <i class="fas fa-plus mr-2"></i>Tambah Prompt
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompts List -->
+        <div class="glass-effect rounded-3xl p-8 glow-orange">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                    <i class="fas fa-list mr-3"></i>Jailbreak Prompts
+                </h2>
+                <div class="text-sm text-orange-300">Total: <span id="totalPrompts">0</span> prompts</div>
+            </div>
+            <div id="promptsList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Prompts akan dimuat di sini -->
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
